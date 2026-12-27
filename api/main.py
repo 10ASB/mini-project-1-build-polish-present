@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ConfigDict
 import pandas as pd
 import joblib
 from pathlib import Path
@@ -19,12 +19,13 @@ print("MODEL LOADED:", type(model))
 
 
 class PredictionRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, str_min_length=1, allow_inf_nan=False)
     customer_city: str
     product_category: str
-    product_weight_kg: float
-    discount_pct: float
+    product_weight_kg: float = Field(ge=0)
+    discount_pct: float = Field(ge=0, le=100)
     courier_partner: str
-    promised_delivery_days: int
+    promised_delivery_days: int = Field(ge=1)
     warehouse_zone: str
     payment_mode: str
 
@@ -53,3 +54,4 @@ def predict(request: PredictionRequest):
         "prediction": int(prediction),
         "is_delayed": bool(prediction)
     }
+

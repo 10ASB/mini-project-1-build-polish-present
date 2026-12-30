@@ -6,9 +6,11 @@ xgboost
 lightgbm
 jupyter
 fastapi
+httpx
 uvicorn
 pydantic
 joblib
 scikit-learn
 streamlit
 requests
+

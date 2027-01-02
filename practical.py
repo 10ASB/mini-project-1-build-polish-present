@@ -30,3 +30,14 @@ best = max(candidates,key=lambda item:item[0])[1].fit(a,c)
 p = best.predict(b)
 print('Synthetic holdout',confusion_matrix(d,p),classification_report(d,p,zero_division=0))
 assert len(p)==len(d)
+# Compare error rates using each zone's actual positive and negative counts.
+audit = pd.DataFrame({'zone': b.warehouse_zone, 'actual': d, 'predicted': p})
+totals = np.zeros((2, 2), dtype=int)
+for zone, rows in audit.groupby('zone', dropna=False):
+    matrix = confusion_matrix(rows.actual, rows.predicted, labels=[0, 1])
+    totals += matrix
+    tn, fp, fn, tp = matrix.ravel()
+    recall = f'{tp/(tp+fn):.1%}' if tp+fn else 'undefined'
+    false_alarm = f'{fp/(tn+fp):.1%}' if tn+fp else 'undefined'
+    print(f'Zone {zone} (n={len(rows)}): recall {recall}, false alarm rate {false_alarm}')
+np.testing.assert_array_equal(totals, confusion_matrix(d, p, labels=[0, 1]))
